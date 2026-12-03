@@ -216,6 +216,10 @@ foreach ($itemsCarrito as $item) {
     $totalArticulos += $item['cantidad'];
 }
 
+$mensaje    = $_SESSION['flash_msg'] ?? "";
+$tipoAlerta = $_SESSION['flash_tipo'] ?? "info";
+unset($_SESSION['flash_msg'], $_SESSION['flash_tipo']);
+
 include 'navbar.php';
 ?>
 
@@ -229,12 +233,12 @@ include 'navbar.php';
         </span>
     </div>
 
-    <?php if ($mensaje !== ""): ?>
-        <div class="alert alert-<?= htmlspecialchars($tipoAlerta) ?> alert-dismissible fade show" role="alert">
-            <?= htmlspecialchars($mensaje) ?>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
-        </div>
-    <?php endif; ?>
+   <?php if (!empty($mensaje)): ?>
+    <div class="alert alert-<?= htmlspecialchars($tipoAlerta ?? 'info') ?> alert-dismissible fade show" role="alert">
+        <?= htmlspecialchars((string)$mensaje) ?>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
+<?php endif; ?>
 
     <div class="row g-4">
         <div class="col-lg-8">
@@ -262,7 +266,7 @@ include 'navbar.php';
                                                 <div class="d-flex align-items-center gap-3">
                                                     <div class="bg-dark border border-secondary rounded d-flex align-items-center justify-content-center flex-shrink-0" style="width: 60px; height: 60px;">
                                                         <?php if (!empty($item['fotos'])): ?>
-                                                            <img src="data:image/jpeg;base64,<?= base64_encode($item['fotos']) ?>" class="img-fluid rounded p-1" style="max-height: 56px;" alt="<?= htmlspecialchars($item['nombre']) ?>">
+                                                            <img src="<?= htmlspecialchars($item['fotos']) ?>" class="img-fluid rounded p-1" style="max-height: 56px;" alt="<?= htmlspecialchars($item['nombre']) ?>">
                                                         <?php else: ?>
                                                             <i class="bi bi-image text-secondary fs-4"></i>
                                                         <?php endif; ?>
