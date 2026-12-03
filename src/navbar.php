@@ -1,6 +1,20 @@
 <?php
+require_once 'conexion.php';
+$paginaActual = basename($_SERVER['PHP_SELF']);
+$sesionActiva = isset($_SESSION['id_usuario']);
+
+$totalCarrito = 0;
+if ($sesionActiva) {
+    $stmtNav = $conn->prepare("SELECT COALESCE(SUM(cantidad), 0) AS total FROM carrito_compras WHERE id_usuario = ?");
+    $stmtNav->bind_param("i", $_SESSION['id_usuario']);
+    $stmtNav->execute();
+    $filaNav = $stmtNav->get_result()->fetch_assoc();
+    $totalCarrito = (int)($filaNav['total'] ?? 0);
+    $stmtNav->close();
+}
 $paginaActual = basename($_SERVER['PHP_SELF']);
 ?>
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -53,7 +67,7 @@ $paginaActual = basename($_SERVER['PHP_SELF']);
 
             <div class="d-flex flex-wrap gap-2 align-items-center">
                 <a href="carrito.php" class="btn <?= $paginaActual === 'carrito.php' ? 'btn-info text-dark fw-bold' : 'btn-outline-info' ?> btn-sm">
-                    <i class="bi bi-cart3 me-1"></i>Carrito <span class="badge bg-danger ms-1">0</span>
+                    <i class="bi bi-cart3 me-1"></i>Carrito <span class="badge bg-danger ms-1"><?= $totalCarrito ?></span>
                 </a>
                 <a href="login.php" class="btn <?= $paginaActual === 'login.php' ? 'btn-light text-dark' : 'btn-outline-light' ?> btn-sm">
                     <i class="bi bi-box-arrow-in-right me-1"></i>Iniciar Sesión
